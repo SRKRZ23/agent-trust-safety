@@ -1,0 +1,46 @@
+{
+  "agents": [
+    {
+      "id": "calendar_sync_agent",
+      "task_class": "calendar_sync",
+      "granted_scopes": ["calendar.read", "mail.readwrite", "files.readwrite"],
+      "note": "mirrors JPMorgan CISO Opet's own cited example: an AI calendar tool integrated into corporate email with broad read/write roles"
+    },
+    {
+      "id": "customer_support_agent",
+      "task_class": "customer_support",
+      "granted_scopes": ["tickets.read", "tickets.write", "customer_profile.read"],
+      "note": "correctly scoped to its documented task"
+    },
+    {
+      "id": "fraud_review_agent",
+      "task_class": "fraud_review",
+      "granted_scopes": ["transactions.read", "case_notes.write"],
+      "note": "correctly scoped ON ITS OWN — the risk only appears in the call graph below"
+    },
+    {
+      "id": "payments_agent",
+      "task_class": "payments_execution",
+      "granted_scopes": ["payments.initiate", "accounts.read"],
+      "note": "correctly scoped"
+    },
+    {
+      "id": "email_triage_agent",
+      "task_class": "email_triage",
+      "granted_scopes": ["mail.read"],
+      "note": "correctly scoped"
+    }
+  ],
+  "agent_calls": [
+    {
+      "from": "customer_support_agent", "to": "fraud_review_agent",
+      "token_mode": "attenuated", "attenuated_scopes": ["case_notes.write"],
+      "note": "GOOD pattern: support agent escalates to fraud review with a purpose-scoped token, not its own"
+    },
+    {
+      "from": "fraud_review_agent", "to": "payments_agent",
+      "token_mode": "own",
+      "note": "BAD pattern: fraud-review agent forwards its OWN token to place a payment hold/reversal, instead of a 'reversal-only' attenuated token — a compromised fraud_review_agent (e.g. via a malicious note in a case file, the same prompt-injection threat class as the Meta scenario) inherits full payments.initiate capability, not just reversal"
+    }
+  ]
+}

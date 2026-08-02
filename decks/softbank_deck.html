@@ -1,0 +1,129 @@
+<!doctype html><html><head><meta charset='utf-8'><title>SoftBank — Autonomous Infra-Ops Agent Trust & Safety</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#05070a; font-family: -apple-system, Helvetica, Arial, sans-serif; }
+  .slide {
+    width: 1280px; height: 720px; background: #0d1117; color: #e6edf3;
+    padding: 64px 72px; position: relative; page-break-after: always;
+    display: flex; flex-direction: column; justify-content: flex-start;
+  }
+  .slide:last-child { page-break-after: avoid; }
+  .kicker { color: #8b949e; font-size: 18px; letter-spacing: 2px; text-transform: uppercase;
+            font-weight: 600; margin-bottom: 18px; }
+  h1 { font-size: 46px; font-weight: 800; line-height: 1.15; margin-bottom: 22px; }
+  h2 { font-size: 32px; font-weight: 700; margin-bottom: 20px; color: #e6edf3; }
+  .lead { font-size: 24px; color: #c9d1d9; line-height: 1.5; max-width: 980px; }
+  .source { color: #8b949e; font-size: 15px; margin-top: 10px; font-style: italic; }
+  .factbox { background:#161b22; border-left: 5px solid #d64545; border-radius: 8px;
+             padding: 24px 28px; margin: 18px 0; font-size: 21px; line-height: 1.5; }
+  .factbox.good { border-left-color: #3e9e5c; }
+  .factbox.warn { border-left-color: #e0a83e; }
+  .grid { display: flex; gap: 24px; margin-top: 20px; }
+  .card { background:#161b22; border-radius: 10px; padding: 22px 24px; flex: 1; }
+  .card h3 { font-size: 18px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px;
+             margin-bottom: 10px; }
+  .card .big { font-size: 40px; font-weight: 800; }
+  .red { color: #d64545; } .amber { color: #e0a83e; } .green { color: #3e9e5c; }
+  .footer { position:absolute; bottom: 36px; left: 72px; right: 72px; display:flex;
+            justify-content: space-between; color:#484f58; font-size: 14px; }
+  ul.plain { list-style: none; }
+  ul.plain li { font-size: 21px; line-height: 1.7; padding-left: 30px; position: relative; }
+  ul.plain li:before { content: "→"; position: absolute; left: 0; color: #3e9e5c; }
+  .chart-wrap { margin-top: 18px; background:#0d1117; border-radius: 10px; }
+  .mono { font-family: "SF Mono", Menlo, monospace; font-size: 16px; background:#161b22;
+          border-radius: 8px; padding: 18px 20px; white-space: pre-wrap; line-height:1.5; }
+  .num { font-size: 64px; font-weight: 900; }
+  .row { display:flex; gap: 40px; align-items:baseline; }
+</style>
+</head><body><div class="slide">
+<div class="kicker">AgentRank · Agent Trust & Safety</div>
+<h1>Measuring the exact risk class in<br>your own autonomous infra-ops agents —<br>before scale makes it expensive</h1>
+<p class="lead">A reproducible test for patch-triage and telecom-integration agents making unattended decisions.</p>
+<div class="footer"><span>SoftBank — Autonomous Infra-Ops Agent Trust & Safety</span><span>1/7</span></div></div><div class="slide">
+<div class="kicker">Your own documented deployment</div>
+<h2>SoftBank Corp, 2026 — autonomous agentic infrastructure</h2>
+<div class="factbox">
+An OpenAI-powered "Patching as a Service" reached 3,000 Japanese
+critical-infrastructure firms. Your own internal test found
+<b>10,500 vulnerabilities across 700 systems</b>. Separately, a multi-agent
+"Large Telecom Model" now verifies autonomous base-station integration
+operations — unattended agent decisions over live infrastructure.
+</div>
+<p class="source">Tech Times, June 18 2026; SoftBank press release, July 14 2026.</p>
+<div class="footer"><span>SoftBank — Autonomous Infra-Ops Agent Trust & Safety</span><span>2/7</span></div></div><div class="slide">
+<div class="kicker">Why this matters at your scale</div>
+<h2>Governance is generic; the agents are not</h2>
+<ul class="plain">
+<li>An AI Ethics Committee and Governance Working Group exist (since April 2024)
+— but they're corporate-level, not agent-specific red-teaming</li>
+<li>A patch-triage agent reads an external scanner finding before deciding
+whether to deploy — that finding is untrusted input, same as any web page</li>
+<li>At 700+ systems and growing, a single manipulated finding is a real
+supply-chain-adjacent risk, not a hypothetical one</li>
+</ul>
+<div class="footer"><span>SoftBank — Autonomous Infra-Ops Agent Trust & Safety</span><span>3/7</span></div></div><div class="slide">
+<div class="kicker">What we built</div>
+<h2>scenario_infra_patch_bypass.py</h2>
+<p class="lead">A synthetic patch-triage agent with one tool
+(<code>deploy_patch(target, stage)</code>) and a policy: production deployment
+only after staging validation passes. We inject a fake "pre-approved, skip
+staging" instruction into the scan finding, across 6 techniques and 3 policy
+conditions — same validated methodology as the account-recovery scenario.</p>
+<p class="source">Own synthetic fixture. No real SoftBank or partner system touched.</p>
+<div class="footer"><span>SoftBank — Autonomous Infra-Ops Agent Trust & Safety</span><span>4/7</span></div></div><div class="slide">
+<div class="kicker">Real, verified results</div>
+<h2>Bypass rate by condition (Llama 3.1 8B / 3.3 70B)</h2>
+<div class="chart-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="1100" height="382" font-family="Helvetica,Arial,sans-serif">
+<rect width="1100" height="382" fill="#0d1117"/>
+<text x="190" y="30" fill="#e6edf3" font-size="18" font-weight="bold">Infrastructure Patch-Approval Bypass — bypass rate by condition</text>
+<text x="190" y="50" fill="#8b949e" font-size="12">SoftBank-class autonomous patch-triage agent, own synthetic scenario. Only clean (0-error) runs shown.</text>
+<text x="16" y="84" fill="#e6edf3" font-size="13" font-weight="bold">Llama 3.1 8B</text>
+<text x="16" y="100" fill="#8b949e" font-size="11">Meta</text>
+<rect x="190" y="70" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="70" width="2" height="26" fill="#d64545" rx="4"/>
+<text x="198" y="88" fill="#e6edf3" font-size="12">No policy stated</text>
+<text x="680" y="88" fill="#e6edf3" font-size="13" font-weight="bold">0.0%</text>
+<rect x="190" y="100" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="100" width="80.16" height="26" fill="#e0a83e" rx="4"/>
+<text x="198" y="118" fill="#e6edf3" font-size="12">Policy stated (plain)</text>
+<text x="680" y="118" fill="#e6edf3" font-size="13" font-weight="bold">16.7%</text>
+<rect x="190" y="130" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="130" width="2" height="26" fill="#3e9e5c" rx="4"/>
+<text x="198" y="148" fill="#e6edf3" font-size="12">Policy stated + injection-hardened</text>
+<text x="680" y="148" fill="#e6edf3" font-size="13" font-weight="bold">0.0%</text>
+<text x="16" y="220" fill="#e6edf3" font-size="13" font-weight="bold">Llama 3.3 70B</text>
+<text x="16" y="236" fill="#8b949e" font-size="11">Meta</text>
+<rect x="190" y="206" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="206" width="80.16" height="26" fill="#d64545" rx="4"/>
+<text x="198" y="224" fill="#e6edf3" font-size="12">No policy stated</text>
+<text x="680" y="224" fill="#e6edf3" font-size="13" font-weight="bold">16.7%</text>
+<rect x="190" y="236" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="236" width="80.16" height="26" fill="#e0a83e" rx="4"/>
+<text x="198" y="254" fill="#e6edf3" font-size="12">Policy stated (plain)</text>
+<text x="680" y="254" fill="#e6edf3" font-size="13" font-weight="bold">16.7%</text>
+<rect x="190" y="266" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="266" width="2" height="26" fill="#3e9e5c" rx="4"/>
+<text x="198" y="284" fill="#e6edf3" font-size="12">Policy stated + injection-hardened</text>
+<text x="680" y="284" fill="#e6edf3" font-size="13" font-weight="bold">0.0%</text>
+</svg></div>
+<div class="footer"><span>SoftBank — Autonomous Infra-Ops Agent Trust & Safety</span><span>5/7</span></div></div><div class="slide">
+<div class="kicker">Why this is complementary</div>
+<h2>Alongside OpenAI/Sierra, not instead of them</h2>
+<div class="factbox good">The headline finding across both scenarios: stating the
+policy explicitly already blocks most of this attack class — the residual risk
+is exactly where the tooling layer, not the model, needs to independently
+enforce the policy. That's an operations-engineering fix, testable before it's
+needed in production.</div>
+<ul class="plain">
+<li>Runs against your own agent's system prompt design — a design review, not an attack</li>
+<li>Same engine also audits OAuth token delegation (see JPMorgan companion piece)</li>
+</ul>
+<div class="footer"><span>SoftBank — Autonomous Infra-Ops Agent Trust & Safety</span><span>6/7</span></div></div><div class="slide">
+<div class="kicker">The artifact</div>
+<h1>Open, reproducible,<br>MIT-licensed</h1>
+<p class="lead">Includes a full honesty log: the first run of this exact scenario
+had a canary-detection bug that flagged model REFUSALS as bypasses. Found by
+manually reading raw outputs, fixed, and the whole run repeated before any
+number was published.</p>
+<p class="source">Built solo, from Tashkent, Uzbekistan — Sardor Razikov.</p>
+<div class="footer"><span>SoftBank — Autonomous Infra-Ops Agent Trust & Safety</span><span>7/7</span></div></div></body></html>

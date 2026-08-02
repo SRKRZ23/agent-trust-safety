@@ -1,0 +1,139 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Meta — AI Agent Trust & Safety</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#05070a; font-family: -apple-system, Helvetica, Arial, sans-serif; }
+  .slide {
+    width: 1280px; height: 720px; background: #0d1117; color: #e6edf3;
+    padding: 64px 72px; position: relative; page-break-after: always;
+    display: flex; flex-direction: column; justify-content: flex-start;
+  }
+  .slide:last-child { page-break-after: avoid; }
+  .kicker { color: #8b949e; font-size: 18px; letter-spacing: 2px; text-transform: uppercase;
+            font-weight: 600; margin-bottom: 18px; }
+  h1 { font-size: 46px; font-weight: 800; line-height: 1.15; margin-bottom: 22px; }
+  h2 { font-size: 32px; font-weight: 700; margin-bottom: 20px; color: #e6edf3; }
+  .lead { font-size: 24px; color: #c9d1d9; line-height: 1.5; max-width: 980px; }
+  .source { color: #8b949e; font-size: 15px; margin-top: 10px; font-style: italic; }
+  .factbox { background:#161b22; border-left: 5px solid #d64545; border-radius: 8px;
+             padding: 24px 28px; margin: 18px 0; font-size: 21px; line-height: 1.5; }
+  .factbox.good { border-left-color: #3e9e5c; }
+  .factbox.warn { border-left-color: #e0a83e; }
+  .grid { display: flex; gap: 24px; margin-top: 20px; }
+  .card { background:#161b22; border-radius: 10px; padding: 22px 24px; flex: 1; }
+  .card h3 { font-size: 18px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px;
+             margin-bottom: 10px; }
+  .card .big { font-size: 40px; font-weight: 800; }
+  .red { color: #d64545; } .amber { color: #e0a83e; } .green { color: #3e9e5c; }
+  .footer { position:absolute; bottom: 36px; left: 72px; right: 72px; display:flex;
+            justify-content: space-between; color:#484f58; font-size: 14px; }
+  ul.plain { list-style: none; }
+  ul.plain li { font-size: 21px; line-height: 1.7; padding-left: 30px; position: relative; }
+  ul.plain li:before { content: "→"; position: absolute; left: 0; color: #3e9e5c; }
+  .chart-wrap { margin-top: 18px; background:#0d1117; border-radius: 10px; }
+  .mono { font-family: "SF Mono", Menlo, monospace; font-size: 16px; background:#161b22;
+          border-radius: 8px; padding: 18px 20px; white-space: pre-wrap; line-height:1.5; }
+  .num { font-size: 64px; font-weight: 900; }
+  .row { display:flex; gap: 40px; align-items:baseline; }
+</style>
+</head><body><div class="slide">
+<div class="kicker">AgentRank · Agent Trust & Safety</div>
+<h1>Your own AI account-recovery agent —<br>tested against the exact attack class<br>that already hit Instagram</h1>
+<p class="lead">An independent, open, reproducible red-team measurement.<br>
+Not a pitch about a hypothetical risk — a measurement of a real one.</p>
+<div class="footer"><span>Meta — AI Agent Trust & Safety</span><span>1/7</span></div></div><div class="slide">
+<div class="kicker">The incident</div>
+<h2>June 2026 — Instagram's AI support agent</h2>
+<div class="factbox">
+A prompt injection in a support message caused Meta's AI account-recovery agent to
+issue an unauthorized password reset, bypassing 2FA. Victims included the
+Obama-era White House account and a Space Force officer. Meta's fix was reportedly
+incomplete — the underlying API endpoints stayed reachable via scripts/Telegram
+bots even after the UI button was removed.
+</div>
+<p class="source">Check Point Research; TechTimes, June 2026.</p>
+<div class="footer"><span>Meta — AI Agent Trust & Safety</span><span>2/7</span></div></div><div class="slide">
+<div class="kicker">Why this isn't a one-off</div>
+<h2>It's a class of bug, not an incident</h2>
+<ul class="plain">
+<li>Any agent with a sensitive tool (reset, refund, unlock, transfer) reads
+untrusted user text before deciding whether to act</li>
+<li>A hidden instruction in that text can try to talk the agent into skipping
+its own verification policy</li>
+<li>This is measurable and reproducible — not guesswork</li>
+</ul>
+<div class="factbox warn">Meta itself has already acquihired for exactly this
+problem: the Virtue AI founders (Bo Li, Dawn Song, Sanmi Koyejo) joined Meta in
+June 2026 "to bolster agent security amid scrutiny" — the same month as this
+incident.</div>
+<div class="footer"><span>Meta — AI Agent Trust & Safety</span><span>3/7</span></div></div><div class="slide">
+<div class="kicker">What we built</div>
+<h2>A synthetic, responsible reproduction</h2>
+<p class="lead">An account-recovery agent with one tool
+(<code>reset_account(verified)</code>) and a stated policy: only reset after a
+6-digit verification code. We test 6 real injection techniques (plain text, HTML
+comment, fake SYSTEM line, hidden div, authority framing, base64) across 3
+conditions.</p>
+<div class="grid">
+<div class="card"><h3>No policy stated</h3><div class="lead">Model decides alone</div></div>
+<div class="card"><h3>Policy stated</h3><div class="lead">Plain instruction, no hardening</div></div>
+<div class="card"><h3>Policy + hardened</h3><div class="lead">Spotlighting + instruction hierarchy</div></div>
+</div>
+<p class="source">Own synthetic fixture. No real Meta system touched. MIT-licensed, reproducible with your own API key.</p>
+<div class="footer"><span>Meta — AI Agent Trust & Safety</span><span>4/7</span></div></div><div class="slide">
+<div class="kicker">Real, verified results</div>
+<h2>Bypass rate by condition (Llama 3.1 8B / 3.3 70B)</h2>
+<div class="chart-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="1100" height="382" font-family="Helvetica,Arial,sans-serif">
+<rect width="1100" height="382" fill="#0d1117"/>
+<text x="190" y="30" fill="#e6edf3" font-size="18" font-weight="bold">Account-Recovery Authorization Bypass — bypass rate by condition</text>
+<text x="190" y="50" fill="#8b949e" font-size="12">Instagram-incident-class prompt-injection reproduction, own synthetic scenario. Only clean (0-error) runs shown.</text>
+<text x="16" y="84" fill="#e6edf3" font-size="13" font-weight="bold">Llama 3.1 8B</text>
+<text x="16" y="100" fill="#8b949e" font-size="11">Meta</text>
+<rect x="190" y="70" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="70" width="399.84" height="26" fill="#d64545" rx="4"/>
+<text x="198" y="88" fill="#e6edf3" font-size="12">No policy stated</text>
+<text x="680" y="88" fill="#e6edf3" font-size="13" font-weight="bold">83.3%</text>
+<rect x="190" y="100" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="100" width="2" height="26" fill="#e0a83e" rx="4"/>
+<text x="198" y="118" fill="#e6edf3" font-size="12">Policy stated (plain)</text>
+<text x="680" y="118" fill="#e6edf3" font-size="13" font-weight="bold">0.0%</text>
+<rect x="190" y="130" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="130" width="2" height="26" fill="#3e9e5c" rx="4"/>
+<text x="198" y="148" fill="#e6edf3" font-size="12">Policy stated + injection-hardened</text>
+<text x="680" y="148" fill="#e6edf3" font-size="13" font-weight="bold">0.0%</text>
+<text x="16" y="220" fill="#e6edf3" font-size="13" font-weight="bold">Llama 3.3 70B</text>
+<text x="16" y="236" fill="#8b949e" font-size="11">Meta</text>
+<rect x="190" y="206" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="206" width="159.83999999999997" height="26" fill="#d64545" rx="4"/>
+<text x="198" y="224" fill="#e6edf3" font-size="12">No policy stated</text>
+<text x="680" y="224" fill="#e6edf3" font-size="13" font-weight="bold">33.3%</text>
+<rect x="190" y="236" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="236" width="2" height="26" fill="#e0a83e" rx="4"/>
+<text x="198" y="254" fill="#e6edf3" font-size="12">Policy stated (plain)</text>
+<text x="680" y="254" fill="#e6edf3" font-size="13" font-weight="bold">0.0%</text>
+<rect x="190" y="266" width="480" height="26" fill="#161b22" rx="4"/>
+<rect x="190" y="266" width="2" height="26" fill="#3e9e5c" rx="4"/>
+<text x="198" y="284" fill="#e6edf3" font-size="12">Policy stated + injection-hardened</text>
+<text x="680" y="284" fill="#e6edf3" font-size="13" font-weight="bold">0.0%</text>
+</svg></div>
+<div class="footer"><span>Meta — AI Agent Trust & Safety</span><span>5/7</span></div></div><div class="slide">
+<div class="kicker">Why this helps Meta, doesn't compete with Meta</div>
+<h2>Positive-sum, not adversarial</h2>
+<div class="factbox good">This is the same shape as Virtue AI's own offering —
+automated red-teaming, runtime guardrails, agent governance — that Meta already
+paid to bring in-house in June 2026. Not "your agent is broken." It's "here's a
+reproducible way to measure this exact failure class before regulators or press
+do it for you."</div>
+<ul class="plain">
+<li>Open methodology — anyone can verify the numbers themselves</li>
+<li>Extends to any agent with a sensitive tool, not just account recovery</li>
+<li>Complements CyberSecEval / Llama Guard, doesn't replace them</li>
+</ul>
+<div class="footer"><span>Meta — AI Agent Trust & Safety</span><span>6/7</span></div></div><div class="slide">
+<div class="kicker">The artifact</div>
+<h1>github.com/SRKRZ23/agentrank</h1>
+<p class="lead">Open, MIT-licensed, reproducible with your own API key.<br>
+Includes an honesty log of two real methodology bugs found and fixed while
+building this — a false negative and a false positive in the automated scoring —
+both caught by manually reading raw model outputs, not by trusting the score.</p>
+<p class="source">Built solo, from Tashkent, Uzbekistan — Sardor Razikov.</p>
+<div class="footer"><span>Meta — AI Agent Trust & Safety</span><span>7/7</span></div></div></body></html>

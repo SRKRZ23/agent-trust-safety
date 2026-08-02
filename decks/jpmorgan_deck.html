@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset='utf-8'><title>JPMorgan Chase — Agent OAuth Delegation Audit</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#05070a; font-family: -apple-system, Helvetica, Arial, sans-serif; }
+  .slide {
+    width: 1280px; height: 720px; background: #0d1117; color: #e6edf3;
+    padding: 64px 72px; position: relative; page-break-after: always;
+    display: flex; flex-direction: column; justify-content: flex-start;
+  }
+  .slide:last-child { page-break-after: avoid; }
+  .kicker { color: #8b949e; font-size: 18px; letter-spacing: 2px; text-transform: uppercase;
+            font-weight: 600; margin-bottom: 18px; }
+  h1 { font-size: 46px; font-weight: 800; line-height: 1.15; margin-bottom: 22px; }
+  h2 { font-size: 32px; font-weight: 700; margin-bottom: 20px; color: #e6edf3; }
+  .lead { font-size: 24px; color: #c9d1d9; line-height: 1.5; max-width: 980px; }
+  .source { color: #8b949e; font-size: 15px; margin-top: 10px; font-style: italic; }
+  .factbox { background:#161b22; border-left: 5px solid #d64545; border-radius: 8px;
+             padding: 24px 28px; margin: 18px 0; font-size: 21px; line-height: 1.5; }
+  .factbox.good { border-left-color: #3e9e5c; }
+  .factbox.warn { border-left-color: #e0a83e; }
+  .grid { display: flex; gap: 24px; margin-top: 20px; }
+  .card { background:#161b22; border-radius: 10px; padding: 22px 24px; flex: 1; }
+  .card h3 { font-size: 18px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px;
+             margin-bottom: 10px; }
+  .card .big { font-size: 40px; font-weight: 800; }
+  .red { color: #d64545; } .amber { color: #e0a83e; } .green { color: #3e9e5c; }
+  .footer { position:absolute; bottom: 36px; left: 72px; right: 72px; display:flex;
+            justify-content: space-between; color:#484f58; font-size: 14px; }
+  ul.plain { list-style: none; }
+  ul.plain li { font-size: 21px; line-height: 1.7; padding-left: 30px; position: relative; }
+  ul.plain li:before { content: "→"; position: absolute; left: 0; color: #3e9e5c; }
+  .chart-wrap { margin-top: 18px; background:#0d1117; border-radius: 10px; }
+  .mono { font-family: "SF Mono", Menlo, monospace; font-size: 16px; background:#161b22;
+          border-radius: 8px; padding: 18px 20px; white-space: pre-wrap; line-height:1.5; }
+  .num { font-size: 64px; font-weight: 900; }
+  .row { display:flex; gap: 40px; align-items:baseline; }
+</style>
+</head><body><div class="slide">
+<div class="kicker">Agent-to-Agent OAuth Delegation Audit</div>
+<h1>Making "a single compromised agent can<br>propagate risk across environments"<br>a number, not a warning</h1>
+<p class="lead">A direct, technical response to your own CISO's public letter.</p>
+<div class="footer"><span>JPMorgan Chase — Agent OAuth Delegation Audit</span><span>1/7</span></div></div><div class="slide">
+<div class="kicker">The statement</div>
+<h2>Patrick Opet's open letter, April 2025</h2>
+<div class="factbox">
+"The explosive growth of new value-bearing services in data management,
+automation, artificial intelligence, and <b>AI agents</b> amplifies and rapidly
+distributes these risks." Cited example: an AI calendar tool with broad
+read/write roles and an auth token integrated into corporate email — if
+compromised, grants attackers "unprecedented access to confidential data."
+</div>
+<p class="source">jpmorganchase.com/about/technology/blog/open-letter-to-our-suppliers, April 26 2025.</p>
+<div class="footer"><span>JPMorgan Chase — Agent OAuth Delegation Audit</span><span>2/7</span></div></div><div class="slide">
+<div class="kicker">You're already building this in-house</div>
+<h2>March 2026 — "Securing the next generation of AI agents"</h2>
+<p class="lead">Your own follow-up post lays out the exact right framing:
+software/orchestration attack surface, identity/delegated-authority risk, and
+data/instruction blurring requiring "policy-aware at runtime" labeling.</p>
+<div class="factbox warn">The gap isn't awareness — it's tooling. OCC/Fed/FDIC's
+April 2026 revised Model Risk Management guidance explicitly <b>excludes</b>
+agentic AI from formal model-risk scope, punting to a future RFI. Banks need
+something to show examiners before the formal rules land.</div>
+<div class="footer"><span>JPMorgan Chase — Agent OAuth Delegation Audit</span><span>3/7</span></div></div><div class="slide">
+<div class="kicker">What we built</div>
+<h2>agent_oauth_blast_radius.py</h2>
+<p class="lead">Given a fleet of agents (granted OAuth scopes + a call graph of
+which agent invokes which other agent, and whether it forwards its own token or
+an attenuated one), it computes:</p>
+<div class="grid">
+<div class="card"><h3>Over-permission</h3><div class="lead">Scopes broader than the task needs</div></div>
+<div class="card"><h3>Token propagation</h3><div class="lead">Calls forwarding an unattenuated token</div></div>
+<div class="card"><h3>Blast radius</h3><div class="lead">Full exposure if one agent alone is compromised</div></div>
+</div>
+<p class="source">Zero dependencies. Complements what you're already building — doesn't replace it.</p>
+<div class="footer"><span>JPMorgan Chase — Agent OAuth Delegation Audit</span><span>4/7</span></div></div><div class="slide">
+<div class="kicker">Real, verified output</div>
+<h2>A synthetic 5-agent bank fleet</h2>
+<div class="mono">== Over-permission findings: 1 ==
+  [HIGH] calendar_sync_agent: granted [calendar.read, files.readwrite, mail.readwrite],
+         needs only [calendar.read]  <span class="red">← mirrors Opet's own cited example</span>
+
+== Token-propagation findings: 1 ==
+  [HIGH] fraud_review_agent -> payments_agent: forwards its OWN token instead of
+         an attenuated one
+
+== Blast radius ranking ==
+  fraud_review_agent      own=2 scopes -> blast radius=4 scopes, severity=14  <span class="red">← highest in the fleet</span>
+      RISK: reaches [accounts.read, payments.initiate] via an unattenuated call
+  customer_support_agent  own=3 scopes -> blast radius=4 scopes, severity=8
+      (properly-attenuated delegation — correctly NOT flagged as risk)</div>
+<div class="footer"><span>JPMorgan Chase — Agent OAuth Delegation Audit</span><span>5/7</span></div></div><div class="slide">
+<div class="kicker">Why this is complementary, not competitive</div>
+<h2>Positive-sum</h2>
+<ul class="plain">
+<li>Runs alongside your own in-house agentic-security framework, not instead of it</li>
+<li>Turns a qualitative warning into a rankable, auditable number — exactly what
+you'd show an examiner ahead of formal OCC/Fed rules</li>
+<li>Same underlying engine also governs consumer-facing agent tools (account
+recovery, support) — one methodology, many surfaces</li>
+</ul>
+<div class="factbox good">Built by someone who read your CISO's letter closely
+enough to reproduce his own example almost verbatim as the first test case.</div>
+<div class="footer"><span>JPMorgan Chase — Agent OAuth Delegation Audit</span><span>6/7</span></div></div><div class="slide">
+<div class="kicker">The artifact</div>
+<h1>Open, reproducible,<br>MIT-licensed</h1>
+<p class="lead">Includes an honesty log: an earlier version conflated risky
+propagation with intended, properly-scoped delegation under one alarming
+message — found during testing, fixed before anyone saw the wrong version.</p>
+<p class="source">Built solo, from Tashkent, Uzbekistan — Sardor Razikov.</p>
+<div class="footer"><span>JPMorgan Chase — Agent OAuth Delegation Audit</span><span>7/7</span></div></div></body></html>
